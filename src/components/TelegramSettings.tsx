@@ -12,7 +12,7 @@ import { olvidarEstadoTelegram } from './ReminderField';
 
 const ACTION =
   'rounded-xl border border-edge bg-raised px-3.5 py-2 text-sm font-medium text-ink-soft ' +
-  'transition-colors hover:bg-edge focus-visible:ring-2 focus-visible:ring-accent ' +
+  'pressable hover:bg-edge focus-visible:ring-2 focus-visible:ring-accent ' +
   'focus-visible:ring-offset-2 focus-visible:outline-none ' +
   'disabled:cursor-not-allowed disabled:text-ink-muted disabled:hover:bg-raised';
 

@@ -32,7 +32,7 @@ import {
   type RepeatRule,
 } from '../lib/repeat';
 import SeriesDeleteDialog from './SeriesDeleteDialog';
-import DiscardDialog from './DiscardDialog';
+import ConfirmDialog from './ConfirmDialog';
 import DayImageViewer from './DayImageViewer';
 import RepeatField from './RepeatField';
 import ReminderField from './ReminderField';
@@ -99,10 +99,7 @@ type Props = {
   onMarkRange?: (from: string, to: string, entry: DayEntry) => void;
 };
 
-const FIELD =
-  'w-full rounded-xl border border-edge bg-raised px-4 py-2.5 text-sm text-ink ' +
-  'focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none ' +
-  'disabled:cursor-not-allowed disabled:opacity-60';
+const FIELD = 'field w-full px-4 py-2.5';
 
 const IMAGE_ACTION =
   'rounded-lg border border-edge bg-raised px-3 py-1.5 text-xs font-medium text-ink-soft ' +
@@ -635,13 +632,13 @@ export default function DayModal({
                   min={`${rangeYear}-01-01`}
                   max={`${rangeYear}-12-31`}
                   onChange={(event) => setRangeEnd(event.target.value)}
-                  className="min-w-0 flex-1 rounded-xl border border-edge bg-raised px-3 py-2 text-sm text-ink focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none sm:flex-none"
+                  className="field min-w-0 flex-1 px-3 py-2 sm:flex-none"
                 />
                 <button
                   type="button"
                   disabled={rangeKeys.length === 0 || processing}
                   onClick={() => onMarkRange(dateKey, rangeEnd, { ...draft(), marked: true })}
-                  className="rounded-xl border border-edge bg-raised px-3 py-2 text-sm font-semibold text-ink-soft transition-colors enabled:hover:bg-edge enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none"
+                  className="btn-secondary px-3 py-2"
                 >
                   {rangeKeys.length > 0 ? `Marcar ${rangeKeys.length} días` : 'Marcar tramo'}
                 </button>
@@ -672,7 +669,7 @@ export default function DayModal({
               onChange={(event) => setNote(event.target.value)}
               rows={4}
               placeholder="Qué pasa este día: reunión, pendiente, idea…"
-              className="w-full resize-none rounded-xl border border-edge bg-raised px-4 py-3 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none"
+              className="field w-full resize-none px-4 py-3"
             />
           </div>
 
@@ -851,7 +848,7 @@ export default function DayModal({
             disabled={processing || !validDay}
             style={marked ? { backgroundColor: colorVar(color) } : undefined}
             className={
-              'col-span-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition sm:flex-1 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none ' +
+              'pressable col-span-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white sm:flex-1 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none ' +
               (marked ? 'hover:brightness-90' : 'bg-accent hover:bg-accent-strong')
             }
           >
@@ -861,7 +858,7 @@ export default function DayModal({
             type="button"
             onClick={() => (inSeries ? setAsking(true) : onClear(dateKey))}
             disabled={!hasStoredData}
-            className="rounded-xl border border-danger/40 bg-danger-soft px-4 py-2.5 text-sm font-semibold text-danger transition-colors hover:border-danger-solid hover:bg-danger-solid hover:text-white disabled:cursor-not-allowed disabled:border-edge disabled:bg-surface disabled:text-ink-muted disabled:hover:bg-surface disabled:hover:text-ink-muted focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 focus-visible:outline-none"
+            className="btn-danger disabled:cursor-not-allowed disabled:border-edge disabled:bg-surface disabled:text-ink-muted disabled:hover:bg-surface disabled:hover:text-ink-muted"
           >
             <span className="sm:hidden">Eliminar</span>
             <span className="hidden sm:inline">Eliminar nota / desmarcar</span>
@@ -869,7 +866,7 @@ export default function DayModal({
           <button
             type="button"
             onClick={requestClose}
-            className="rounded-xl border border-edge bg-raised px-4 py-2.5 text-sm font-medium text-ink-soft transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none sm:flex-none"
+            className="btn-secondary sm:flex-none"
           >
             Cerrar
           </button>
@@ -889,7 +886,15 @@ export default function DayModal({
       )}
 
       {discarding && (
-        <DiscardDialog onDiscard={onClose} onClose={() => setDiscarding(false)} />
+        <ConfirmDialog
+          title="¿Descartar los cambios?"
+          description="Lo que has cambiado en este día no está guardado y se perderá."
+          confirmLabel="Descartar"
+          cancelLabel="Seguir editando"
+          tone="danger"
+          onConfirm={onClose}
+          onClose={() => setDiscarding(false)}
+        />
       )}
 
       {asking && counts && (

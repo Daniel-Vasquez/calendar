@@ -104,7 +104,7 @@ export default function Lightbox({ image, triggerRef, onClose }: Props) {
         <footer className="flex flex-col gap-2 px-5 pb-4 sm:flex-row-reverse sm:items-center">
           <a
             href={dayHref(image.key)}
-            className="flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-strong focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none"
+            className="btn-primary flex items-center justify-center gap-2"
           >
             <svg
               width="16"
@@ -125,7 +125,7 @@ export default function Lightbox({ image, triggerRef, onClose }: Props) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-edge bg-raised px-4 py-2.5 text-sm font-medium text-ink-soft transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none"
+            className="btn-secondary"
           >
             Cerrar
           </button>

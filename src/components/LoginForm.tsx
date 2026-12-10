@@ -8,10 +8,7 @@ type Props = {
   next: string;
 };
 
-const FIELD =
-  'w-full rounded-xl border border-edge bg-raised px-4 py-2.5 text-sm text-ink ' +
-  'placeholder:text-ink-muted focus:border-accent focus:ring-2 focus:ring-accent/30 ' +
-  'focus:outline-none disabled:opacity-60';
+const FIELD = 'field w-full px-4 py-2.5';
 
 const LABEL = 'mb-1.5 block text-sm font-medium text-ink-soft';
 
@@ -26,9 +23,12 @@ export default function LoginForm({ next }: Props) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  /** Ver lo tecleado. Sin confirmar la contraseña, es la forma de no crear la cuenta con una errata. */
+  const [reveal, setReveal] = useState(false);
   const nameId = useId();
   const emailId = useId();
   const passwordId = useId();
+  const passwordHintId = useId();
 
   const creating = mode === 'signUp';
 
@@ -100,18 +100,42 @@ export default function LoginForm({ next }: Props) {
         <label htmlFor={passwordId} className={LABEL}>
           Contraseña
         </label>
-        <input
-          id={passwordId}
-          type="password"
-          required
-          minLength={8}
-          autoComplete={creating ? 'new-password' : 'current-password'}
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          disabled={busy}
-          placeholder={creating ? 'Al menos 8 caracteres' : '••••••••'}
-          className={FIELD}
-        />
+        <div className="relative">
+          <input
+            id={passwordId}
+            type={reveal ? 'text' : 'password'}
+            required
+            minLength={8}
+            autoComplete={creating ? 'new-password' : 'current-password'}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            disabled={busy}
+            placeholder={creating ? undefined : '••••••••'}
+            aria-describedby={creating ? passwordHintId : undefined}
+            className={FIELD + ' pr-12'}
+          />
+          {/* `aria-pressed` y un rótulo fijo: el lector dice «Mostrar
+              contraseña, activado», que es más claro que un rótulo que cambia
+              entre «mostrar» y «ocultar». */}
+          <button
+            type="button"
+            onClick={() => setReveal((shown) => !shown)}
+            aria-pressed={reveal}
+            aria-label="Mostrar contraseña"
+            title={reveal ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            disabled={busy}
+            className="pressable absolute inset-y-1 right-1 flex items-center rounded-lg px-2.5 text-ink-muted hover:bg-edge hover:text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:opacity-60"
+          >
+            <EyeIcon crossed={reveal} />
+          </button>
+        </div>
+        {/* El requisito, a la vista y no solo como marcador: un marcador se
+            borra en cuanto se empieza a escribir, justo cuando hace falta. */}
+        {creating && (
+          <p id={passwordHintId} className="mt-1.5 text-xs text-ink-muted">
+            Al menos 8 caracteres.
+          </p>
+        )}
       </div>
 
       {error && (
@@ -126,7 +150,7 @@ export default function LoginForm({ next }: Props) {
       <button
         type="submit"
         disabled={busy}
-        className="mt-1 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-strong disabled:cursor-wait disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none"
+        className="btn-primary mt-1"
       >
         {busy ? 'Un momento…' : creating ? 'Crear cuenta' : 'Entrar'}
       </button>
@@ -150,6 +174,27 @@ export default function LoginForm({ next }: Props) {
  * traducen los que alguien va a ver de verdad; el resto cae en su mensaje
  * original, que es más útil que un "algo ha fallado".
  */
+/** Un ojo, tachado cuando lo tecleado está a la vista. */
+function EyeIcon({ crossed }: { crossed: boolean }) {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="2.75" />
+      {crossed && <path d="M4 4l16 16" />}
+    </svg>
+  );
+}
+
 function translate(code: string | undefined, fallback: string | undefined): string {
   switch (code) {
     case 'INVALID_EMAIL_OR_PASSWORD':

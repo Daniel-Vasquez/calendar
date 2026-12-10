@@ -103,6 +103,58 @@
   }
 }
 
+/* ── Controles compartidos ───────────────────────────────────────────
+   Los botones y los campos se repetían como cadenas de clases casi iguales en
+   una docena de componentes, y ya divergían: unos con `transition`, otros con
+   `transition-colors`, unos con el anillo desplazado y otros no. Aquí viven una
+   vez; cada sitio añade solo su colocación (`flex-1`, `mt-6`, `w-full`…).
+
+   `field` es solo el aspecto. El ancho y el relleno cambian de un campo a otro
+   —el buscador deja sitio a sus iconos, los de la fila de avisos son más
+   bajos— y se quedan en cada sitio.
+
+   Los botones **ceden al pulsarlos**: en una pantalla táctil no hay `hover`,
+   y sin esto tocar un botón no daba ninguna señal hasta que pasaba algo.
+
+   La escala de radios, por tamaño y no por componente:
+   - `rounded-2xl`: paneles — modales, tarjetas de mes, el aviso del pie.
+   - `rounded-xl`: controles de altura normal, con borde o relleno — botones,
+     campos, la píldora de sincronía.
+   - `rounded-lg`: lo compacto — botones solo de icono, casillas del día,
+     campos y acciones de los ajustes y de las filas de avisos.
+   - `rounded-md`: lo que mide 32 px o menos — casillas de verificación,
+     insignias, muestras de color, los días del mes en «Repetir».
+   - `rounded-full`: filtros y etiquetas, que son píldoras. */
+@utility field {
+  @apply rounded-xl border border-edge bg-raised text-sm text-ink placeholder:text-ink-muted;
+  @apply focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none;
+  @apply disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility pressable {
+  @apply transition active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100;
+}
+
+@utility btn-primary {
+  @apply pressable rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-strong;
+  @apply focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none;
+  @apply disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-secondary {
+  @apply pressable rounded-xl border border-edge bg-raised px-4 py-2.5 text-sm font-medium text-ink-soft hover:bg-edge/60 hover:text-ink;
+  @apply focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none;
+  @apply disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+/* Borrar. Tenue en reposo para no competir con «Guardar»; se enciende al
+   pasar por encima, que es cuando de verdad se va a pulsar. */
+@utility btn-danger {
+  @apply pressable rounded-xl border border-danger/40 bg-danger-soft px-4 py-2.5 text-sm font-semibold text-danger;
+  @apply hover:border-danger-solid hover:bg-danger-solid hover:text-white;
+  @apply focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 focus-visible:outline-none;
+}
+
 html {
   background-color: var(--color-canvas);
   color: var(--color-ink);

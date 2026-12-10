@@ -50,9 +50,7 @@ async function hayTelegram(): Promise<boolean> {
   }
 }
 
-const FIELD =
-  'rounded-xl border border-edge bg-raised px-3 py-2 text-sm text-ink ' +
-  'placeholder:text-ink-muted focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none';
+const FIELD = 'field px-3 py-2';
 
 /**
  * Qué contar de un aviso ya guardado, según en qué punto esté.

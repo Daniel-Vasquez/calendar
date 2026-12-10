@@ -12,7 +12,7 @@ type Props = {
 };
 
 const OPTION =
-  'w-full rounded-xl border border-edge bg-raised px-4 py-3 text-left transition-colors ' +
+  'w-full rounded-xl border border-edge bg-raised px-4 py-3 text-left pressable ' +
   'hover:border-danger/50 hover:bg-danger-soft ' +
   'focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 focus-visible:outline-none';
 
@@ -110,7 +110,7 @@ export default function SeriesDeleteDialog({ dateKey, counts, onPick, onClose }:
             ref={cancelRef}
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-edge bg-raised px-4 py-2.5 text-sm font-semibold text-ink-soft transition-colors hover:bg-edge focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none"
+            className="btn-secondary"
           >
             Cancelar
           </button>

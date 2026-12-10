@@ -1,5 +1,8 @@
+import { useRef, useState } from 'react';
 import { signOut } from '../auth-client';
 import { APP_NAME } from '../lib/calendar';
+import { pendingCount } from '../lib/sync';
+import ConfirmDialog from './ConfirmDialog';
 import { BellIcon } from './ReminderChip';
 import SettingsModal from './SettingsModal';
 import ThemeToggle from './ThemeToggle';
@@ -66,7 +69,7 @@ const LINKS = [
 ] as const;
 
 const ICON_BUTTON =
-  'shrink-0 rounded-lg p-2 text-ink-soft transition-colors hover:bg-edge hover:text-ink ' +
+  'shrink-0 rounded-lg p-2 text-ink-soft pressable hover:bg-edge hover:text-ink ' +
   'focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none';
 
 /**
@@ -79,6 +82,53 @@ const ICON_BUTTON =
  * partir de `sm`, donde sí hay sitio.
  */
 export default function NavBar({ current, user, settings }: Props) {
+  /**
+   * Por qué se ha parado la salida, si se ha parado: quedan cambios sin subir
+   * (`pending`, con cuántos), o el servidor no contestó (`failed`).
+   */
+  const [asking, setAsking] = useState<
+    { kind: 'pending'; count: number } | { kind: 'failed' } | null
+  >(null);
+  const [leaving, setLeaving] = useState(false);
+  const signOutRef = useRef<HTMLButtonElement>(null);
+
+  /**
+   * Cierra la sesión y recarga contra el servidor. Una navegación completa —y
+   * no un cambio de ruta en el cliente— es lo que hace que el middleware vea
+   * que ya no hay cookie y devuelva la pantalla de acceso.
+   *
+   * Si falla, se dice: antes la promesa se rechazaba en silencio y el botón
+   * parecía no hacer nada.
+   */
+  async function leave() {
+    setAsking(null);
+    setLeaving(true);
+    try {
+      const result = await signOut();
+      if (result?.error) throw result.error;
+      window.location.href = '/login';
+    } catch {
+      setLeaving(false);
+      setAsking({ kind: 'failed' });
+    }
+  }
+
+  /**
+   * La cola de la sincronía se mira en el momento, no se recibe como prop:
+   * vive en el almacenamiento, y así la barra no depende de qué página la
+   * dibuje. Con cambios por subir, salir se pregunta antes.
+   */
+  function requestSignOut() {
+    const count = pendingCount();
+    if (count > 0) setAsking({ kind: 'pending', count });
+    else void leave();
+  }
+
+  function closeAsking() {
+    setAsking(null);
+    requestAnimationFrame(() => signOutRef.current?.focus());
+  }
+
   return (
     <>
       <nav
@@ -109,7 +159,7 @@ export default function NavBar({ current, user, settings }: Props) {
                     title={label}
                     aria-current={active ? 'page' : undefined}
                     className={
-                      'flex items-center gap-2 rounded-lg p-2 text-sm font-medium transition-colors ' +
+                      'flex items-center gap-2 rounded-lg p-2 text-sm font-medium pressable ' +
                       'focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none ' +
                       (showLabel ? 'sm:px-3 sm:py-1.5 ' : '') +
                       (active ? 'bg-edge text-ink' : 'text-ink-soft hover:bg-edge/60 hover:text-ink')
@@ -155,16 +205,41 @@ export default function NavBar({ current, user, settings }: Props) {
           </button>
 
           <button
+            ref={signOutRef}
             type="button"
-            onClick={handleSignOut}
+            onClick={requestSignOut}
+            disabled={leaving}
             aria-label={`Cerrar la sesión de ${user.name}`}
-            title="Cerrar sesión"
-            className={ICON_BUTTON}
+            title={leaving ? 'Cerrando sesión…' : 'Cerrar sesión'}
+            className={ICON_BUTTON + ' disabled:cursor-wait disabled:opacity-50'}
           >
             <SignOutIcon />
           </button>
         </div>
       </nav>
+
+      {asking?.kind === 'pending' && (
+        <ConfirmDialog
+          title="¿Cerrar la sesión?"
+          description={`${asking.count === 1 ? 'Hay un cambio que todavía no ha llegado' : `Hay ${asking.count} cambios que todavía no han llegado`} a tu cuenta. Si cierras ahora, puede que no se guarden.`}
+          confirmLabel="Cerrar sesión"
+          cancelLabel="Esperar"
+          tone="danger"
+          onConfirm={() => void leave()}
+          onClose={closeAsking}
+        />
+      )}
+      {asking?.kind === 'failed' && (
+        <ConfirmDialog
+          title="No se pudo cerrar la sesión"
+          description="El servidor no respondió. Comprueba la conexión e inténtalo otra vez."
+          confirmLabel="Reintentar"
+          cancelLabel="Cancelar"
+          tone="primary"
+          onConfirm={() => void leave()}
+          onClose={closeAsking}
+        />
+      )}
 
       {settings.open && (
         <SettingsModal
@@ -175,16 +250,6 @@ export default function NavBar({ current, user, settings }: Props) {
       )}
     </>
   );
-}
-
-/**
- * Cierra la sesión y recarga contra el servidor. Una navegación completa —y no
- * un cambio de ruta en el cliente— es lo que hace que el middleware vea que ya
- * no hay cookie y devuelva la pantalla de acceso.
- */
-async function handleSignOut() {
-  await signOut();
-  window.location.href = '/login';
 }
 
 /** Libreta con renglones y su canto: la agenda del año. */

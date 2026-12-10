@@ -18,9 +18,7 @@ type Props = {
   hasImages: boolean;
 };
 
-const FIELD =
-  'w-full rounded-xl border border-edge bg-raised px-4 py-2.5 text-sm text-ink ' +
-  'focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none';
+const FIELD = 'field w-full px-4 py-2.5';
 
 /** Los 31 días del mes. El 29, el 30 y el 31 saltan los meses que no los tienen. */
 const MONTH_DAYS = Array.from({ length: 31 }, (_, i) => i + 1);

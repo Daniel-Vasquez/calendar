@@ -21,7 +21,7 @@ export function yearTabId(prefix: string, year: number): string {
 }
 
 const TAB =
-  'rounded-lg px-3 py-1.5 text-sm font-semibold tabular-nums transition-colors ' +
+  'rounded-lg px-3 py-1.5 text-sm font-semibold tabular-nums pressable ' +
   'focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ' +
   'focus-visible:ring-offset-surface focus-visible:outline-none';
 

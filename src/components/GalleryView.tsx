@@ -234,7 +234,7 @@ function EmptyState() {
       </p>
       <a
         href="/"
-        className="mt-6 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-strong focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none"
+        className="btn-primary mt-6"
       >
         Ir al calendario
       </a>

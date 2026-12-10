@@ -59,7 +59,7 @@ function NoteIcon() {
 
 const BASE =
   'relative flex aspect-square w-full items-center justify-center rounded-lg text-sm font-semibold ' +
-  'transition duration-150 outline-none focus-visible:ring-2 focus-visible:ring-accent ' +
+  'pressable outline-none focus-visible:ring-2 focus-visible:ring-accent ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-surface';
 
 /**
@@ -101,6 +101,7 @@ function getDayStyles(
   color?: string,
 ) {
   const isToday = timeState === 'today';
+  const past = timeState === 'past';
   const showColor = marked && !isToday;
 
   const tone = isToday
@@ -110,12 +111,15 @@ function getDayStyles(
     : showColor
       ? 'text-white shadow-sm hover:brightness-90'
       : isWeekend
-        ? 'bg-raised/40 font-medium text-ink-muted hover:bg-edge'
-        : 'bg-raised font-medium text-ink-soft hover:bg-edge';
+        ? `${past ? 'bg-raised/20' : 'bg-raised/40'} font-medium text-ink-muted hover:bg-edge`
+        : `${past ? 'bg-raised/60 text-ink-muted' : 'bg-raised text-ink-soft'} font-medium hover:bg-edge`;
 
-  // Los días pasados conservan su color de fondo; es la opacidad de la celda
-  // entera la que lo atenúa para dar la sensación de tiempo transcurrido.
-  const fade = timeState === 'past' ? 'opacity-60 hover:opacity-100' : '';
+  // El tiempo transcurrido se dice con el tono, no con la opacidad de la
+  // casilla entera. Aquella lo apagaba todo a la vez: el número de un fin de
+  // semana pasado quedaba casi invisible, y la campana y el punto de nota
+  // —que siguen importando— se desvanecían con él. Un día marcado conserva su
+  // luminosidad, y con ella el contraste del número blanco: solo pierde color.
+  const fade = past && showColor ? 'saturate-50 hover:saturate-100' : '';
 
   return {
     // El color marcado es dinámico por día, así que va como estilo en línea:
@@ -165,8 +169,8 @@ export default function DayCell({
 
   const { className, style, solid } = getDayStyles(timeState, marked, isWeekend, entry?.color);
 
-  // El popover vive fuera del botón: los días pasados atenúan el suyo con
-  // `opacity`, y anidado heredaría ese desvanecido.
+  // El popover vive fuera del botón: los días pasados marcados pierden color
+  // con un filtro, y anidado lo heredaría.
   return (
     <div role="gridcell" className="group relative">
       <button
@@ -229,7 +233,7 @@ export default function DayCell({
               (solid ? 'text-white' : 'text-ink-muted')
             }
           >
-            <svg width="9" height="9" viewBox="0 0 16 16" fill="none">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none">
               <path
                 d="M8 2a4 4 0 00-4 4v2.6L2.8 11h10.4L12 8.6V6a4 4 0 00-4-4z"
                 stroke="currentColor"
@@ -244,7 +248,7 @@ export default function DayCell({
               />
             </svg>
             {reminders.length > 1 && (
-              <span className="text-[8px] leading-none font-bold tabular-nums">
+              <span className="text-[9px] leading-none font-bold tabular-nums">
                 {reminders.length}
               </span>
             )}
@@ -264,7 +268,7 @@ export default function DayCell({
               (solid ? 'text-white/80' : 'text-ink-muted/80')
             }
           >
-            <RepeatIcon size={8} strokeWidth={2} />
+            <RepeatIcon size={9} strokeWidth={2} />
           </span>
         )}
 

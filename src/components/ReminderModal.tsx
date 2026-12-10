@@ -59,12 +59,10 @@ type Props = {
   onClose: () => void;
 };
 
-const FIELD =
-  'w-full rounded-xl border border-edge bg-raised px-4 py-2.5 text-sm text-ink ' +
-  'placeholder:text-ink-muted focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none';
+const FIELD = 'field w-full px-4 py-2.5';
 
 const ACTION =
-  'rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ' +
+  'rounded-xl px-4 py-2.5 text-sm font-semibold pressable ' +
   'focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none';
 
 /**

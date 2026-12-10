@@ -41,13 +41,13 @@ type Props = {
 };
 
 const CHIP =
-  'rounded-full border px-3 py-1 text-xs font-medium transition-colors ' +
+  'rounded-full border px-3 py-1 text-xs font-medium pressable ' +
   'focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ' +
   'focus-visible:outline-none';
 
 /** Las pestañas de tipo son el filtro principal: se pintan algo más grandes. */
 const TAB =
-  'rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ' +
+  'rounded-full border px-3.5 py-1.5 text-sm font-medium pressable ' +
   'focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ' +
   'focus-visible:outline-none';
 
@@ -506,9 +506,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (value: str
         placeholder="Buscar por texto, fecha o categoría…"
         autoComplete="off"
         className={
-          'w-full rounded-xl border border-edge bg-raised py-2.5 pr-10 pl-10 text-sm text-ink ' +
-          'placeholder:text-ink-muted focus:border-accent focus:ring-2 focus:ring-accent/30 ' +
-          'focus:outline-none [&::-webkit-search-cancel-button]:appearance-none'
+          'field w-full py-2.5 pr-10 pl-10 [&::-webkit-search-cancel-button]:appearance-none'
         }
       />
 
@@ -662,7 +660,7 @@ function EmptyState() {
       </p>
       <a
         href="/"
-        className="mt-6 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-strong focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none"
+        className="btn-primary mt-6"
       >
         Ir al calendario
       </a>

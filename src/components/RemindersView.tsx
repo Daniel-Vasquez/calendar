@@ -50,13 +50,13 @@ const TABS: { id: ReminderFilter; label: string }[] = [
 ];
 
 const CHIP =
-  'rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ' +
+  'rounded-full border px-3.5 py-1.5 text-sm font-medium pressable ' +
   'focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ' +
   'focus-visible:outline-none';
 
 const ROW_ACTION =
   'rounded-lg border border-edge bg-raised px-2.5 py-1 text-xs font-medium text-ink-soft ' +
-  'transition-colors hover:bg-edge hover:text-ink ' +
+  'pressable hover:bg-edge hover:text-ink ' +
   'focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none';
 
 /**
@@ -558,13 +558,13 @@ function EmptyState({
         <button
           type="button"
           onClick={(event) => onCreate(null, null, event)}
-          className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-strong focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="btn-primary"
         >
           Crear el primero
         </button>
         <a
           href="/"
-          className="rounded-xl border border-edge bg-raised px-4 py-2.5 text-sm font-semibold text-ink-soft transition-colors hover:bg-edge hover:text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="btn-secondary"
         >
           Ir al calendario
         </a>

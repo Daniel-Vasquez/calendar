@@ -8,7 +8,7 @@ import { labelOf, MAX_TAGS_PER_DAY, toggleTag, type Tag } from '../lib/tags';
  */
 
 const CHIP =
-  'rounded-full border px-3 py-1 text-xs font-medium transition-colors ' +
+  'rounded-full border px-3 py-1 text-xs font-medium pressable ' +
   'focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ' +
   'focus-visible:outline-none';
 
