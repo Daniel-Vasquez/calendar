@@ -6,7 +6,7 @@ import NoticeBar, { useNotice } from './NoticeBar';
 import { useCalendarStore } from './useCalendarStore';
 import { useSettings } from './useSettings';
 import { formatLongDate } from '../lib/calendar';
-import { collectImages } from '../lib/gallery';
+import { collectDays } from '../lib/gallery';
 import { srcOf } from '../lib/image';
 import { fetchImages, storeImages } from '../lib/sync';
 import { imagesReady } from '../lib/storage';
@@ -27,8 +27,8 @@ export default function GalleryView({ user }: { user: NavUser }) {
   const { notice, announce, dismiss } = useNotice();
   const { data, setData, hydrated, adopt } = useCalendarStore(announce);
   const { settings } = useSettings({ data, setData, announce });
-  /** Id de la imagen ampliada; `null` con el visor cerrado. */
-  const [openId, setOpenId] = useState<string | null>(null);
+  /** Día ampliado en el visor; `null` con el visor cerrado. */
+  const [openKey, setOpenKey] = useState<string | null>(null);
   /** Miniatura que abrió el visor, para devolverle el foco al cerrar. */
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   /** Días cuyas imágenes aún se están trayendo de la cuenta. */
@@ -108,13 +108,15 @@ export default function GalleryView({ user }: { user: NavUser }) {
   // El almacén ya mantiene la galería en sincronía con lo que pase en otra
   // pestaña, así que aquí no hace falta vigilar `localStorage`.
 
-  const images = useMemo(() => collectImages(data), [data]);
-  const open = openId ? images.find((image) => image.id === openId) : undefined;
+  const days = useMemo(() => collectDays(data), [data]);
+  /** El recuento de la cabecera sigue siendo de imágenes, no de tarjetas. */
+  const total = days.reduce((sum, day) => sum + day.images.length, 0);
+  const open = openKey ? days.find((day) => day.key === openKey) : undefined;
 
-  // Si la imagen ampliada desaparece desde otra pestaña, el visor se cierra solo.
+  // Si el día ampliado se queda sin imágenes desde otra pestaña, el visor se cierra solo.
   useEffect(() => {
-    if (openId && !open) setOpenId(null);
-  }, [openId, open]);
+    if (openKey && !open) setOpenKey(null);
+  }, [openKey, open]);
 
   return (
     <>
@@ -136,8 +138,8 @@ export default function GalleryView({ user }: { user: NavUser }) {
                   ? 'Las imágenes que adjuntes a tus notas aparecen aquí.'
                   : missing > 0
                     ? `Trayendo las imágenes de ${missing} ${missing === 1 ? 'nota' : 'notas'} de tu cuenta…`
-                    : images.length > 0
-                      ? `${images.length} ${images.length === 1 ? 'imagen' : 'imágenes'} en tus notas del año.`
+                    : total > 0
+                      ? `${total} ${total === 1 ? 'imagen' : 'imágenes'} en ${days.length} ${days.length === 1 ? 'día' : 'días'}.`
                       : 'Las imágenes que adjuntes a tus notas aparecen aquí.'}
               </p>
             </div>
@@ -148,7 +150,7 @@ export default function GalleryView({ user }: { user: NavUser }) {
           estado vacío que desaparece al instante. */}
         {!hydrated ? (
           <GridSkeleton />
-        ) : images.length === 0 ? (
+        ) : days.length === 0 ? (
           missing > 0 ? (
             <GridSkeleton />
           ) : (
@@ -156,39 +158,48 @@ export default function GalleryView({ user }: { user: NavUser }) {
           )
         ) : (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">
-            {images.map((image) => {
-              const date = formatLongDate(image.key);
-              // Con varias imágenes el mismo día, el pie las numera.
-              const position = image.count > 1 ? ` (${image.index + 1} de ${image.count})` : '';
+            {days.map((day) => {
+              const date = formatLongDate(day.key);
+              const count = day.images.length;
               return (
-                <li key={image.id}>
+                <li key={day.key}>
                   <button
                     type="button"
                     onClick={(event) => {
                       triggerRef.current = event.currentTarget;
-                      setOpenId(image.id);
+                      setOpenKey(day.key);
                     }}
                     aria-haspopup="dialog"
-                    aria-label={`Ampliar imagen del ${date}${position}`}
+                    aria-label={
+                      count > 1 ? `Ver las ${count} imágenes del ${date}` : `Ampliar imagen del ${date}`
+                    }
                     className="group block w-full overflow-hidden rounded-xl border border-edge bg-surface text-left shadow-sm transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none"
                   >
                     {/* Cuadrada y recortada con `object-cover`: la proporción
-                      original se ve entera en el visor, aquí manda la rejilla. */}
-                    <span className="block aspect-square overflow-hidden">
+                      original se ve entera en el visor, aquí manda la rejilla.
+                      La portada es la primera imagen del día. */}
+                    <span className="relative block aspect-square overflow-hidden">
                       <img
-                        src={srcOf(image.ref, image.key, image.index, 'thumb')}
+                        src={srcOf(day.images[0], day.key, 0, 'thumb')}
                         alt=""
                         loading="lazy"
                         className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                       />
-                    </span>
-                    <span className="flex items-baseline justify-between gap-2 px-3 py-2 text-xs font-medium text-ink-soft transition-colors group-hover:text-ink">
-                      <span className="truncate">{date}</span>
-                      {image.count > 1 && (
-                        <span className="shrink-0 text-ink-muted tabular-nums">
-                          {image.index + 1}/{image.count}
+                      {/* Varias fotos: una chapa en la esquina, como la del
+                          popover de la casilla. Con una sola no hay nada que
+                          avisar. */}
+                      {count > 1 && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-2 right-2 flex items-center gap-1 rounded-md bg-scrim/70 px-1.5 py-0.5 text-[11px] font-semibold text-white tabular-nums backdrop-blur-sm"
+                        >
+                          <StackIcon />
+                          {count}
                         </span>
                       )}
+                    </span>
+                    <span className="block truncate px-3 py-2 text-xs font-medium text-ink-soft transition-colors group-hover:text-ink">
+                      {date}
                     </span>
                   </button>
                 </li>
@@ -197,11 +208,37 @@ export default function GalleryView({ user }: { user: NavUser }) {
           </ul>
         )}
 
-        {open && <Lightbox image={open} triggerRef={triggerRef} onClose={() => setOpenId(null)} />}
+        {open && (
+          <Lightbox
+            key={open.key}
+            day={open}
+            triggerRef={triggerRef}
+            onClose={() => setOpenKey(null)}
+          />
+        )}
       </main>
 
       <NoticeBar notice={notice} onDismiss={dismiss} />
     </>
+  );
+}
+
+/** Dos marcos superpuestos: «aquí hay más de una». */
+function StackIcon() {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="1.75" y="4.75" width="9.5" height="9.5" rx="1.5" />
+      <path d="M4.75 2.25h7.5a1.5 1.5 0 0 1 1.5 1.5v7.5" strokeLinecap="round" />
+    </svg>
   );
 }
 

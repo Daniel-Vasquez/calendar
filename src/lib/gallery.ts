@@ -1,43 +1,35 @@
 import { srcOf, thumbSrc } from './image';
 import type { CalendarData, DayEntry } from './storage';
 
-/** Una imagen adjunta y el día del que procede. */
-export type GalleryImage = {
-  /** `YYYY-MM-DD#n`: día y posición, único en toda la galería. */
-  id: string;
-  /** Clave `YYYY-MM-DD` de la nota. */
+/**
+ * Un día de la galería: todas sus imágenes juntas.
+ *
+ * La galería enseñaba una tarjeta por imagen, numeradas `1/2`, `2/2`, y un día
+ * con seis adjuntos ocupaba seis casillas seguidas con la misma fecha debajo.
+ * Ahora es una tarjeta por día —portada, la primera— y el visor recorre el
+ * resto.
+ */
+export type GalleryDay = {
+  /** Clave `YYYY-MM-DD` de la nota; única en la galería. */
   key: string;
   /**
-   * El adjunto tal y como lo guarda el día: una referencia `cld:…` o, mientras
-   * esté sin subir, su data URL. Quien lo pinta lo pasa por `srcOf`, que es
-   * quien sabe qué hacer con cada una.
+   * Los adjuntos tal y como los guarda el día, en el orden en que se
+   * adjuntaron: referencias `cld:…` o, mientras estén sin subir, data URLs.
+   * Quien los pinta los pasa por `srcOf` con su posición en esta lista.
    */
-  ref: string;
-  /** Posición dentro de la nota (0-based) y cuántas lleva esa nota en total. */
-  index: number;
-  count: number;
+  images: string[];
   /** Texto de la nota; vacío si el día solo lleva imágenes. */
   note: string;
 };
 
-/**
- * Reúne las imágenes de todas las notas en orden cronológico y, dentro de un
- * mismo día, en el orden en que se adjuntaron.
- */
-export function collectImages(data: CalendarData): GalleryImage[] {
+/** Los días con alguna imagen, en orden cronológico. */
+export function collectDays(data: CalendarData): GalleryDay[] {
   // `YYYY-MM-DD` es de ancho fijo: ordenar como texto ya da el orden cronológico.
   return Object.keys(data)
     .sort()
     .flatMap((key) => {
       const { images = [], note } = data[key];
-      return images.map((ref, index) => ({
-        id: `${key}#${index}`,
-        key,
-        ref,
-        index,
-        count: images.length,
-        note,
-      }));
+      return images.length ? [{ key, images, note }] : [];
     });
 }
 
