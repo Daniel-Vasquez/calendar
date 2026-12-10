@@ -30,6 +30,7 @@ import {
   type RepeatRule,
 } from '../lib/repeat';
 import SeriesDeleteDialog from './SeriesDeleteDialog';
+import DayImageViewer from './DayImageViewer';
 import RepeatField from './RepeatField';
 import ReminderField from './ReminderField';
 import { useDialog } from './useDialog';
@@ -142,6 +143,8 @@ export default function DayModal({
   const [repeat, setRepeat] = useState<RepeatRule>(NO_REPEAT);
   /** El diálogo de las tres opciones, abierto solo al borrar un día de serie. */
   const [asking, setAsking] = useState(false);
+  /** Posición de la imagen ampliada en el visor; `null` con el visor cerrado. */
+  const [viewing, setViewing] = useState<number | null>(null);
   /** Fecha elegida. Mientras nadie la toque es la del día que se abrió. */
   const [day, setDay] = useState(dateKey);
   const [imageError, setImageError] = useState('');
@@ -156,6 +159,8 @@ export default function DayModal({
   const closeRef = useRef<HTMLButtonElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const attachRef = useRef<HTMLButtonElement>(null);
+  /** Las miniaturas, para devolver el foco a la última que se vio ampliada. */
+  const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const hasStoredData = Boolean(entry && hasContent(entry));
   const total = imageCount(entry);
@@ -172,6 +177,7 @@ export default function DayModal({
     setTags(entry?.tags ?? []);
     setRepeat(NO_REPEAT);
     setAsking(false);
+    setViewing(null);
     setDay(dateKey);
     setImageError('');
   }, [
@@ -592,11 +598,23 @@ export default function DayModal({
             <ul className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
               {images.map((image, index) => (
                 <li key={image} className="relative">
-                  <img
-                    src={srcOf(image, dateKey, index, 'thumb')}
-                    alt={`Imagen adjunta ${index + 1} de ${images.length}`}
-                    className="aspect-square w-full rounded-lg object-cover ring-1 ring-edge"
-                  />
+                  {/* La miniatura abre el visor; la X de quitar es su hermana,
+                      no su hija, así que pulsarla nunca lo abre. */}
+                  <button
+                    ref={(node) => {
+                      thumbRefs.current[index] = node;
+                    }}
+                    type="button"
+                    onClick={() => setViewing(index)}
+                    aria-label={`Ampliar imagen ${index + 1} de ${images.length}`}
+                    className="block w-full cursor-zoom-in rounded-lg focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none"
+                  >
+                    <img
+                      src={srcOf(image, dateKey, index, 'thumb')}
+                      alt=""
+                      className="aspect-square w-full rounded-lg object-cover ring-1 ring-edge transition hover:brightness-90"
+                    />
+                  </button>
                   <button
                     type="button"
                     onClick={() => removeImage(index)}
@@ -744,6 +762,18 @@ export default function DayModal({
           </p>
         )}
       </div>
+
+      {viewing !== null && images.length > 0 && (
+        <DayImageViewer
+          dateKey={dateKey}
+          images={images}
+          start={viewing}
+          onClose={(index) => {
+            setViewing(null);
+            requestAnimationFrame(() => thumbRefs.current[index]?.focus());
+          }}
+        />
+      )}
 
       {asking && counts && (
         <SeriesDeleteDialog

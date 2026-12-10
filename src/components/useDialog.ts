@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 /** Lo que Tab puede visitar dentro del panel; los `tabindex="-1"` se saltan. */
 const FOCUSABLE =
@@ -8,13 +8,27 @@ const FOCUSABLE =
  * Comportamiento común de los modales: Escape cierra, Tab queda atrapado
  * dentro del panel y el fondo deja de hacer scroll mientras está abierto.
  * El foco inicial lo decide cada modal: no todos quieren empezar en la X.
+ *
+ * Con modales anidados solo atiende el teclado **el de arriba**: ver `stack`.
  */
 export function useDialog(panelRef: RefObject<HTMLElement | null>, onClose: () => void): void {
+  // `onClose` suele ser una flecha nueva en cada render. Si fuera dependencia
+  // del efecto, el modal de abajo se volvería a apilar al re-renderizarse y
+  // pasaría por encima del de arriba.
+  const closeRef = useRef(onClose);
   useEffect(() => {
+    closeRef.current = onClose;
+  });
+
+  useEffect(() => {
+    const token = {};
+    stack.push(token);
+
     function onKeyDown(event: KeyboardEvent) {
+      if (stack[stack.length - 1] !== token) return;
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        closeRef.current();
         return;
       }
       if (event.key !== 'Tab' || !panelRef.current) return;
@@ -34,11 +48,25 @@ export function useDialog(panelRef: RefObject<HTMLElement | null>, onClose: () =
     }
 
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [panelRef, onClose]);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      const at = stack.indexOf(token);
+      if (at !== -1) stack.splice(at, 1);
+    };
+  }, [panelRef]);
 
   useEffect(lockScroll, []);
 }
+
+/**
+ * Los modales abiertos, del más antiguo al más reciente.
+ *
+ * Todos escuchan `keydown` en el documento, así que sin esto un Escape dentro
+ * de un modal anidado cerraba también el de debajo: el visor de imágenes, o
+ * el diálogo de serie, se llevaban por delante el modal del día y su borrador.
+ * El último en abrirse es el único que responde.
+ */
+const stack: object[] = [];
 
 /* ------------------------------------------------------------------ *
  * El bloqueo del scroll
