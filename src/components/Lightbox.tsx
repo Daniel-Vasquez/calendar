@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { dayHref, formatLongDate, formatWeekday } from '../lib/calendar';
 import { type GalleryDay } from '../lib/gallery';
 import { srcOf } from '../lib/image';
@@ -33,6 +33,13 @@ export default function Lightbox({ day, triggerRef, onClose }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const count = day.images.length;
   const { index, multi, step, swipe } = useSlider(count);
+  /**
+   * La última posición cuya imagen ya llegó (o falló). Se guarda la posición y
+   * no un sí/no para que pasar a otra la dé por no cargada sin tener que
+   * reiniciar nada: `loaded` solo es cierto si coincide con la que se ve.
+   */
+  const [loadedAt, setLoadedAt] = useState<number | null>(null);
+  const loaded = loadedAt === index;
 
   useDialog(panelRef, onClose);
 
@@ -95,12 +102,25 @@ export default function Lightbox({ day, triggerRef, onClose }: Props) {
           </button>
         </header>
 
-        {/* `min-h-0` deja que la imagen ceda altura al pie en pantallas bajas
-            en lugar de empujar los botones fuera del panel. */}
+        {/* **Altura reservada**, no la de la imagen. Antes el área medía lo que
+            midiera la foto: el modal se abría colapsado y crecía al llegar la
+            descarga, y en el carrusel cambiaba de alto con cada foto —una
+            vertical tras una horizontal—. Ahora mide lo mismo desde el primer
+            pintado, y la foto se encaja dentro con `object-contain`.
+
+            `h-*` con `shrink` y `min-h-0`, y no `flex-1`: dentro de un panel sin
+            altura propia, `flex-1` parte de cero y no reserva nada. Así reserva
+            su alto y aun así puede ceder en una pantalla baja —un móvil en
+            horizontal— en lugar de empujar el pie fuera del panel. */}
         <div
-          className="relative flex min-h-0 flex-1 items-center justify-center bg-surface"
+          className="relative flex h-[50vh] min-h-0 shrink items-center justify-center bg-surface sm:h-[60vh]"
           {...swipe}
         >
+          {/* Mientras llega, el hueco late. En su propia capa y no en el
+              contenedor, que haría latir también las flechas. */}
+          {!loaded && (
+            <span aria-hidden="true" className="absolute inset-0 bg-edge/50 motion-safe:animate-pulse" />
+          )}
           <img
             // La clave rehace el nodo al cambiar de imagen: no se ve la
             // anterior mientras carga la siguiente.
@@ -109,7 +129,14 @@ export default function Lightbox({ day, triggerRef, onClose }: Props) {
             alt={
               multi ? `Imagen ${index + 1} de ${count} adjunta al ${date}` : `Imagen adjunta al ${date}`
             }
-            className="max-h-[60vh] w-auto max-w-full object-contain"
+            // Una ya en caché dispara `load` al instante, sin parpadeo. El
+            // error cuenta como llegada: si no, el hueco latiría para siempre.
+            onLoad={() => setLoadedAt(index)}
+            onError={() => setLoadedAt(index)}
+            className={
+              'relative h-full w-full object-contain transition-opacity duration-200 motion-reduce:transition-none ' +
+              (loaded ? 'opacity-100' : 'opacity-0')
+            }
           />
           {multi && <SliderArrows onStep={step} />}
         </div>
