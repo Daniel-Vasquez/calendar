@@ -71,8 +71,8 @@ export function LegendItems({ palette }: Props) {
       </ul>
 
       <p className="mt-3 text-xs text-ink-muted">
-        Haz clic en un día para editarlo, Shift+clic para marcar el tramo desde el anterior, o
-        recorre el año con las flechas.
+        Haz clic en un día para editarlo o recorre el año con las flechas. Para marcar varios días
+        seguidos, usa «Marcar también hasta el…» dentro del día, o Shift+clic desde el anterior.
       </p>
     </>
   );

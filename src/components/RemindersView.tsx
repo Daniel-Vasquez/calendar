@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import NavBar, { type NavUser } from './NavBar';
+import { ListSkeleton } from './Skeleton';
 import NoticeBar, { useNotice } from './NoticeBar';
 import ReminderChip, { BellIcon } from './ReminderChip';
 import ReminderModal from './ReminderModal';
@@ -278,10 +279,10 @@ export default function RemindersView({ user }: { user: NavUser }) {
           </div>
         </header>
 
-        {/* Hasta hidratar no se sabe si hay avisos: mejor un hueco que un
+        {/* Hasta hidratar no se sabe si hay avisos: mejor su silueta que un
             estado vacío que desaparece al instante. */}
         {!hydrated ? (
-          <div className="min-h-64" aria-busy="true" />
+          <ListSkeleton />
         ) : counts.all === 0 ? (
           <EmptyState onCreate={openEditor} />
         ) : (

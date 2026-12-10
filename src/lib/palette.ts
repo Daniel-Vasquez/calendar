@@ -112,6 +112,23 @@ export function isHex(value: unknown): value is string {
   return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
 }
 
+/** Lo que pide WCAG AA a un texto normal, como el número blanco del día. */
+export const MIN_CONTRAST = 4.5;
+
+/**
+ * Contraste WCAG entre un tono y el blanco que se escribe encima: el número de
+ * la casilla y el texto de «Guardar». La paleta de fábrica ya pasa; esto es
+ * para avisar a quien retoque un color de que lo ha dejado ilegible.
+ */
+export function contrastWithWhite(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((at) => {
+    const channel = parseInt(hex.slice(at, at + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return 1.05 / (luminance + 0.05);
+}
+
 /**
  * Descarta lo que no reconozca en vez de dejar caer la paleta entera. Acepta
  * las dos formas que ha tenido esto: el texto suelto de cuando solo se podían

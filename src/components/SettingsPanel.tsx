@@ -1,9 +1,11 @@
 import { useId, useRef, useState } from 'react';
 import {
+  contrastWithWhite,
   DAY_COLORS,
   hexFor,
   isDefaultPalette,
   MAX_LABEL_LENGTH,
+  MIN_CONTRAST,
   type ColorId,
   type ColorPalette,
 } from '../lib/palette';
@@ -120,30 +122,43 @@ export default function SettingsPanel({
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {DAY_COLORS.map((color) => {
               const tone = hexFor(palette, color.id);
+              // El aviso se queda en el tono, no lo corrige: es su calendario,
+              // pero tiene que saber que el número del día no se va a leer.
+              // Solo con tonos retocados: el teal de fábrica no llega y se
+              // acepta a propósito (ver `DAY_COLORS`).
+              const faint = tone !== color.hex && contrastWithWhite(tone) < MIN_CONTRAST;
               return (
-                <li key={color.id} className="flex items-center gap-2">
-                  {/* El día guarda el id de la categoría, nunca este valor, así
-                      que cambiarlo no toca ni un solo día: solo el tono con el
-                      que se dibujan. Ver `palette.ts`. */}
-                  <input
-                    type="color"
-                    value={tone}
-                    aria-label={`Color de ${color.name}`}
-                    title={`${color.name} · ${tone}`}
-                    onChange={(event) => onRecolor(color.id, event.target.value)}
-                    className={SWATCH}
-                  />
-                  <input
-                    type="text"
-                    value={palette[color.id]?.name ?? ''}
-                    // Vacío es un estado válido: el marcador enseña el nombre
-                    // de fábrica que se usará mientras no haya otro.
-                    placeholder={color.name}
-                    maxLength={MAX_LABEL_LENGTH}
-                    aria-label={`Nombre para el color ${color.name}`}
-                    onChange={(event) => onRenameColor(color.id, event.target.value)}
-                    className="w-full min-w-0 rounded-lg border border-edge bg-raised px-2.5 py-1.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none"
-                  />
+                <li key={color.id}>
+                  <div className="flex items-center gap-2">
+                    {/* El día guarda el id de la categoría, nunca este valor, así
+                        que cambiarlo no toca ni un solo día: solo el tono con el
+                        que se dibujan. Ver `palette.ts`. */}
+                    <input
+                      type="color"
+                      value={tone}
+                      aria-label={`Color de ${color.name}`}
+                      title={`${color.name} · ${tone}`}
+                      onChange={(event) => onRecolor(color.id, event.target.value)}
+                      className={SWATCH}
+                    />
+                    <input
+                      type="text"
+                      value={palette[color.id]?.name ?? ''}
+                      // Vacío es un estado válido: el marcador enseña el nombre
+                      // de fábrica que se usará mientras no haya otro.
+                      placeholder={color.name}
+                      maxLength={MAX_LABEL_LENGTH}
+                      aria-label={`Nombre para el color ${color.name}`}
+                      onChange={(event) => onRenameColor(color.id, event.target.value)}
+                      className="w-full min-w-0 rounded-lg border border-edge bg-raised px-2.5 py-1.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none"
+                    />
+                  </div>
+                  {faint && (
+                    <p className="mt-1 text-xs font-medium text-highlight">
+                      Demasiado claro: el número blanco del día apenas se leerá. Prueba un tono más
+                      oscuro.
+                    </p>
+                  )}
                 </li>
               );
             })}

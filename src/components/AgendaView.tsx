@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AgendaList from './AgendaList';
 import DayModal from './DayModal';
 import NavBar, { type NavUser } from './NavBar';
+import { ListSkeleton } from './Skeleton';
 import NoticeBar, { useNotice } from './NoticeBar';
 import SyncBadge from './SyncBadge';
 import { useCalendarStore } from './useCalendarStore';
@@ -263,10 +264,10 @@ export default function AgendaView({ user }: { user: NavUser }) {
           </dl>
         </header>
 
-        {/* Hasta hidratar no se sabe si hay algo: mejor un hueco que un estado
+        {/* Hasta hidratar no se sabe si hay algo: mejor su silueta que un estado
             vacío que desaparece al instante. */}
         {!hydrated ? (
-          <div className="min-h-64" aria-busy="true" />
+          <ListSkeleton />
         ) : (
           <AgendaList
             data={data}

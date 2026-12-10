@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Lightbox from './Lightbox';
+import { GridSkeleton } from './Skeleton';
 import NavBar, { type NavUser } from './NavBar';
 import NoticeBar, { useNotice } from './NoticeBar';
 import { useCalendarStore } from './useCalendarStore';
@@ -143,13 +144,13 @@ export default function GalleryView({ user }: { user: NavUser }) {
           </div>
         </header>
 
-        {/* Hasta hidratar no se sabe si hay imágenes: mejor un hueco que un
+        {/* Hasta hidratar no se sabe si hay imágenes: mejor su silueta que un
           estado vacío que desaparece al instante. */}
         {!hydrated ? (
-          <div className="min-h-64" aria-busy="true" />
+          <GridSkeleton />
         ) : images.length === 0 ? (
           missing > 0 ? (
-            <div className="min-h-64" aria-busy="true" />
+            <GridSkeleton />
           ) : (
             <EmptyState />
           )

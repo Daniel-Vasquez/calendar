@@ -344,9 +344,13 @@ export default function CalendarDashboard({ user, initialYear }: Props) {
     return () => cancelAnimationFrame(frame);
   }, [hydrated, expansionLoaded, today, year, expansion]);
 
-  /** Marca de golpe todo lo que hay entre el último día abierto y este. */
+  /**
+   * Marca de golpe todo lo que hay entre el último día abierto y este. El
+   * color es el último usado salvo que se diga otro: lo dice el modal del día,
+   * que marca el tramo con el color que tiene puesto.
+   */
   const markRange = useCallback(
-    (from: string, to: string) => {
+    (from: string, to: string, color: ColorId = lastColor) => {
       // Solo el año que se ve: el ancla se suelta al cambiar de año, así que
       // esto nunca debería recortar nada, pero un rango que se colara de un año
       // a otro pintaría meses que no están en la página.
@@ -364,20 +368,33 @@ export default function CalendarDashboard({ user, initialYear }: Props) {
             ...previous,
             marked: true,
             note: previous?.note ?? '',
-            color: lastColor,
+            color,
           };
         }
         return next;
       });
 
       announce(
-        `Se marcaron ${keys.length} ${keys.length === 1 ? 'día' : 'días'} en ${labelFor(palette, lastColor)}.`,
+        `Se marcaron ${keys.length} ${keys.length === 1 ? 'día' : 'días'} en ${labelFor(palette, color)}.`,
         () => setData(snapshot),
       );
       // El rango deja su ancla en el extremo recién tocado, para encadenar otro.
       setAnchorKey(to);
     },
     [data, setData, palette, lastColor, announce, year],
+  );
+
+  /**
+   * «Marcar también hasta el…» del modal: guarda el día abierto tal cual y
+   * marca el tramo en su color. Los dos parten del mismo `data`, así que el
+   * «Deshacer» del tramo devuelve también el día a como estaba antes de abrirlo.
+   */
+  const handleMarkRange = useCallback(
+    (from: string, to: string, entry: DayEntry) => {
+      handleSave(from, entry);
+      markRange(from, to, entry.color);
+    },
+    [handleSave, markRange],
   );
 
   const handleSelectDay = useCallback(
@@ -583,6 +600,7 @@ export default function CalendarDashboard({ user, initialYear }: Props) {
           seriesCounts={seriesCounts}
           onClear={handleClear}
           onClose={() => setSelectedKey(null)}
+          onMarkRange={handleMarkRange}
         />
       )}
     </>
