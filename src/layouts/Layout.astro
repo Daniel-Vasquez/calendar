@@ -4,13 +4,14 @@ import '../styles/global.css';
 import Loading from '../components/Loading.astro';
 import { DARK_CLASS, THEME_KEY } from '../lib/theme';
 import { PALETTE_KEY } from '../lib/palette';
+import { YEARS_LABEL } from '../lib/calendar';
 
 interface Props {
   title: string;
   description?: string;
 }
 
-const { title, description = 'Dashboard de planificación para 2026 y 2027.' } =
+const { title, description = `Dashboard de planificación para ${YEARS_LABEL}.` } =
   Astro.props;
 ---
 

@@ -22,6 +22,13 @@ export const YEARS_LABEL = (YEARS as readonly number[])
     at === all.length - 1 ? `${text} y ${year}` : `${text}, ${year}`,
   );
 
+/**
+ * El nombre de la aplicación: pestaña, marca de la barra y pantalla de acceso.
+ * Sale de `YEARS` para no volver a quedarse en «2026» cuando el conmutador ya
+ * ofrece más años.
+ */
+export const APP_NAME = `Planificador ${[...new Set([YEARS[0], YEARS[YEARS.length - 1]])].join('–')}`;
+
 /** Meses del año que se renderizan simultáneamente. `index` es 0-based (0 = Enero). */
 export const YEAR_MONTHS = [
   { index: 0, name: 'Enero' },

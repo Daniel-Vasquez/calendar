@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { APP_NAME } from '../lib/calendar';
 import RemindersView from '../components/RemindersView';
 
 // Igual que el calendario y la galería: la sesión se resuelve por petición.
@@ -9,8 +10,8 @@ const user = Astro.locals.user!;
 ---
 
 <Layout
-  title="Recordatorios · Planificador 2026"
-  description="Todos los recordatorios programados en el Planificador 2026, pendientes y hechos."
+  title={`Recordatorios · ${APP_NAME}`}
+  description={`Todos los recordatorios programados en el ${APP_NAME}, pendientes y hechos.`}
 >
   {/* La barra de navegación y el <main> los dibuja el componente: la
       barra debe quedar fuera del contenedor para cruzar la pantalla. */}

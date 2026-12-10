@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import LoginForm from '../components/LoginForm';
+import { APP_NAME } from '../lib/calendar';
 
 // Necesita servidor: el middleware manda aquí a quien no tenga sesión, y de
 // vuelta al calendario a quien sí la tenga.
@@ -13,11 +14,11 @@ const wanted = Astro.url.searchParams.get('next') ?? '/';
 const next = wanted.startsWith('/') && !wanted.startsWith('//') ? wanted : '/';
 ---
 
-<Layout title="Entrar · Planificador 2026" description="Acceso al Planificador 2026.">
+<Layout title={`Entrar · ${APP_NAME}`} description={`Acceso al ${APP_NAME}.`}>
   <main class="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-12 sm:px-6">
     <div class="mb-8 flex flex-col items-center gap-3 text-center">
       <img src="/calendar.svg" alt="" width="40" height="40" class="h-10 w-10" />
-      <h1 class="font-serif text-3xl tracking-tight text-ink">Planificador 2026</h1>
+      <h1 class="font-serif text-3xl tracking-tight text-ink">{APP_NAME}</h1>
       <p class="text-sm text-ink-muted">
         Tu calendario, tus notas y tus recordatorios, guardados en tu cuenta.
       </p>

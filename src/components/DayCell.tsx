@@ -174,13 +174,22 @@ export default function DayCell({
         onClick={(event) => onSelect(event.shiftKey)}
         data-date={dateKey}
         tabIndex={tabIndex}
-        aria-label={label}
-        aria-pressed={marked}
+        aria-haspopup="dialog"
         aria-current={isToday ? 'date' : undefined}
         className={className}
         style={style}
       >
-        <span className={hasNote ? '-translate-y-0.5' : undefined}>{day}</span>
+        {/* El nombre del botón es su contenido, no un `aria-label`: un
+            `aria-label` lo sustituiría entero y se tragaría los avisos y la
+            repetición que se dicen más abajo en texto oculto. Por eso el número
+            visible se calla —ya va dentro de `label`— y `label` abre la frase.
+
+            Sin `aria-pressed`: pulsar no conmuta nada, abre el modal del día.
+            Si está marcado, y en qué color, lo dice `label`. */}
+        <span className="sr-only">{label}</span>
+        <span aria-hidden="true" className={hasNote ? '-translate-y-0.5' : undefined}>
+          {day}
+        </span>
 
         {/* Hoy oculta su color de fondo: este punto recuerda que sigue guardado. */}
         {isToday && marked && (
@@ -199,10 +208,11 @@ export default function DayCell({
             campana y, con más de un aviso, cuántos hay. Las horas se leen en el
             popover o en el modal.
 
-            El icono es decorativo, así que lo que hay se dice aparte: el
-            `aria-label` lo pone MonthCard y no sabe nada de los recordatorios.
-            Ahí sí van todas las horas — en el texto oculto no hay sitio que
+            El icono es decorativo, así que lo que hay se dice aparte: `label`
+            lo compone MonthCard y no sabe nada de los recordatorios. Ahí sí
+            van todas las horas — en el texto oculto no hay sitio que
             ahorrar. */}
+        {(note || total > 0) && <span className="sr-only">, con nota</span>}
         {repeats && <span className="sr-only">, se repite</span>}
         {next && (
           <span className="sr-only">

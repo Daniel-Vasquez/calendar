@@ -448,7 +448,7 @@ export default function DayModal({
                 La fecha no se puede cambiar hasta que lleguen las imágenes de tu cuenta.
               </p>
             ) : !validDay ? (
-              <p role="alert" className="mt-1.5 text-xs font-medium text-highlight">
+              <p role="alert" className="mt-1.5 text-xs font-medium text-danger">
                 El calendario solo cubre {YEARS_LABEL}: elige un día de esos años.
               </p>
             ) : overwrites ? (
@@ -563,7 +563,7 @@ export default function DayModal({
             value={note}
             onChange={(event) => setNote(event.target.value)}
             rows={4}
-            placeholder="Escribe un recordatorio, reunión o pendiente…"
+            placeholder="Qué pasa este día: reunión, pendiente, idea…"
             className="w-full resize-none rounded-xl border border-edge bg-raised px-4 py-3 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:ring-2 focus:ring-accent/30 focus:outline-none"
           />
         </div>
@@ -711,7 +711,7 @@ export default function DayModal({
           />
 
           {imageError && (
-            <p role="alert" className="mt-2 text-xs font-medium text-highlight">
+            <p role="alert" className="mt-2 text-xs font-medium text-danger">
               {imageError}
             </p>
           )}
@@ -734,7 +734,7 @@ export default function DayModal({
             type="button"
             onClick={() => (inSeries ? setAsking(true) : onClear(dateKey))}
             disabled={!hasStoredData}
-            className="flex-1 rounded-xl border border-highlight/40 bg-highlight-soft px-4 py-2.5 text-sm font-semibold text-highlight transition-colors hover:bg-highlight hover:text-white disabled:cursor-not-allowed disabled:border-edge disabled:bg-surface disabled:text-ink-muted disabled:hover:bg-surface disabled:hover:text-ink-muted focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:outline-none"
+            className="flex-1 rounded-xl border border-danger/40 bg-danger-soft px-4 py-2.5 text-sm font-semibold text-danger transition-colors hover:border-danger-solid hover:bg-danger-solid hover:text-white disabled:cursor-not-allowed disabled:border-edge disabled:bg-surface disabled:text-ink-muted disabled:hover:bg-surface disabled:hover:text-ink-muted focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 focus-visible:outline-none"
           >
             Eliminar nota / desmarcar
           </button>

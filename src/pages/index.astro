@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import CalendarDashboard from '../components/CalendarDashboard';
 import { BOOT_STYLE_ID, EXPANSION_KEY, LEGACY_MONTHS } from '../lib/collapse';
 import {
+  APP_NAME,
   DAY_PARAM,
   defaultYear,
   isCalendarYear,
@@ -35,7 +36,7 @@ const initialYear =
   (isCalendarYear(dayYear) ? dayYear : defaultYear());
 ---
 
-<Layout title="Planificador 2026">
+<Layout title={APP_NAME}>
   {/* El HTML llega con los doce meses abiertos y React aplica los plegados
       al hidratar. Para que no se vean abrir y cerrarse por el camino, este
       script bloqueante lee localStorage antes de que exista el calendario y

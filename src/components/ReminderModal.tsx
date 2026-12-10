@@ -275,17 +275,17 @@ export default function ReminderModal({
 
         {/* Los avisos que puede dar esta pantalla, de más grave a menos. */}
         {!validDay && (
-          <p role="alert" className="mt-3 text-xs font-medium text-highlight">
+          <p role="alert" className="mt-3 text-xs font-medium text-danger">
             El calendario solo cubre {YEARS_LABEL}: elige un día de esos años.
           </p>
         )}
         {!validTime && (
-          <p role="alert" className="mt-3 text-xs font-medium text-highlight">
+          <p role="alert" className="mt-3 text-xs font-medium text-danger">
             Falta la hora: sin ella el aviso no se guarda.
           </p>
         )}
         {lleno && (
-          <p role="alert" className="mt-3 text-xs font-medium text-highlight">
+          <p role="alert" className="mt-3 text-xs font-medium text-danger">
             El {formatLongDate(day)} ya tiene {MAX_REMINDERS_PER_DAY} recordatorios, que es el
             máximo. Borra alguno para poder poner este ahí.
           </p>
@@ -316,7 +316,7 @@ export default function ReminderModal({
               onClick={() => onDelete(dateKey, reminder.id)}
               className={
                 ACTION +
-                ' border border-edge bg-raised text-highlight hover:bg-highlight-soft focus-visible:ring-highlight'
+                ' border border-edge bg-raised text-danger hover:bg-danger-soft focus-visible:ring-danger'
               }
             >
               Eliminar

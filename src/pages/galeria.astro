@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { APP_NAME } from '../lib/calendar';
 import GalleryView from '../components/GalleryView';
 
 // Igual que el calendario: la sesión se resuelve por petición.
@@ -9,8 +10,8 @@ const user = Astro.locals.user!;
 ---
 
 <Layout
-  title="Galería · Planificador 2026"
-  description="Todas las imágenes adjuntas a las notas del Planificador 2026."
+  title={`Galería · ${APP_NAME}`}
+  description={`Todas las imágenes adjuntas a las notas del ${APP_NAME}.`}
 >
   {/* La barra de navegación y el <main> los dibuja el componente: la
       barra debe quedar fuera del contenedor para cruzar la pantalla. */}

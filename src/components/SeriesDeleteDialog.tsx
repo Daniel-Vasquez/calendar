@@ -13,8 +13,8 @@ type Props = {
 
 const OPTION =
   'w-full rounded-xl border border-edge bg-raised px-4 py-3 text-left transition-colors ' +
-  'hover:border-highlight/50 hover:bg-highlight-soft ' +
-  'focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:outline-none';
+  'hover:border-danger/50 hover:bg-danger-soft ' +
+  'focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 focus-visible:outline-none';
 
 /**
  * Las tres formas de borrar un día que pertenece a una serie.

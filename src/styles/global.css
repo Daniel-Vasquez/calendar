@@ -22,15 +22,27 @@
   --color-raised: #ffffff; /* Campos, botones y tarjetas sobre `surface` */
   --color-edge: #eaedf2;
 
-  /* Acentuación como fondo: lleva texto blanco encima */
-  --color-accent: #0d9488; /* Teal - días marcados / estados activos */
-  --color-accent-strong: #0f766e;
+  /* Acentuación como fondo: lleva texto blanco encima. Un paso más oscuro que
+     el teal de los días (#0d9488), que con texto de 14 px se quedaba en 3.7:1
+     y no llegaba a AA; este da 5.5:1. */
+  --color-accent: #0f766e; /* Teal - estados activos y acción principal */
+  --color-accent-strong: #115e59;
   /* Acentuación como texto: va sobre `canvas` o sobre un tinte del propio acento */
-  --color-accent-ink: #0d9488;
-  --color-accent-ink-strong: #0f766e;
+  --color-accent-ink: #0f766e;
+  --color-accent-ink-strong: #115e59;
 
-  --color-highlight: #d97706; /* Amber - badges, notas, acciones */
+  /* Amber - notas, insignias y advertencias. **No** errores ni borrados: para
+     eso está `danger`, y mezclarlos hacía que «este día tiene nota» y «la
+     contraseña es incorrecta» se vieran iguales. #b45309 da AA sobre su crema. */
+  --color-highlight: #b45309;
   --color-highlight-soft: #fef3c7;
+
+  /* Rojo - errores (`role="alert"`) y acciones que borran. `danger` es tinta;
+     `danger-solid` es fondo con texto blanco encima, que en oscuro no pueden
+     ser el mismo tono, igual que pasa con el acento. */
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-danger-solid: #b91c1c;
 
   --color-today: #7e22ce; /* Violeta - reservado al día actual (ver palette.ts) */
   --color-today-ink: #7e22ce;
@@ -38,7 +50,7 @@
   /* Texto */
   --color-ink: #1e293b;
   --color-ink-soft: #334155;
-  --color-ink-muted: #94a3b8;
+  --color-ink-muted: #5f6b7f; /* AA también sobre `surface`; #94a3b8 daba 2.4:1 */
 
   /* Velo de los modales y chapas sobre fotos. **No cambia con el tema**: lo que
      va encima es blanco en los dos, y un velo claro no oscurecería nada. */
@@ -70,6 +82,10 @@
     /* El ámbar pasa de tinta sobre crema a tinta clara sobre tierra. */
     --color-highlight: #fbbf24;
     --color-highlight-soft: #3a2a08;
+
+    --color-danger: #fca5a5;
+    --color-danger-soft: #3b1212;
+    --color-danger-solid: #dc2626;
 
     /* El violeta de fondo se queda: lleva texto blanco y funciona igual de
        noche. El de texto se aclara para leerse sobre su propio tinte. */

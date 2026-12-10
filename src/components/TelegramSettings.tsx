@@ -221,7 +221,7 @@ export default function TelegramSettings() {
         <p
           role="status"
           className={
-            'mt-3 text-xs font-medium ' + (note.kind === 'ok' ? 'text-accent-ink-strong' : 'text-highlight')
+            'mt-3 text-xs font-medium ' + (note.kind === 'ok' ? 'text-accent-ink-strong' : 'text-danger')
           }
         >
           {note.text}

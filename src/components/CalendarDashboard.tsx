@@ -6,6 +6,7 @@ import DayModal from './DayModal';
 import NavBar, { type NavUser } from './NavBar';
 import NoticeBar, { useNotice } from './NoticeBar';
 import SyncBadge from './SyncBadge';
+import { LegendItems } from './Legend';
 import { useCalendarStore } from './useCalendarStore';
 import { useSettings } from './useSettings';
 import {
@@ -526,6 +527,7 @@ export default function CalendarDashboard({ user, initialYear }: Props) {
               monthIndex={month.index}
               name={month.name}
               data={data}
+              palette={palette}
               today={today}
               onSelectDay={handleSelectDay}
               expanded={expansion[monthKey(year, month.index)]}
@@ -534,9 +536,33 @@ export default function CalendarDashboard({ user, initialYear }: Props) {
           ))}
         </div>
 
-        {/* La leyenda de colores y los atajos vivían aquí, al pie de todos los
-            días. Ahora están al fondo de los ajustes —ver `Legend`—, que es
-            donde se busca una explicación cuando hace falta. */}
+        {/* La leyenda vivió aquí desplegada, ocupando sitio todos los días, y
+            luego solo al fondo de los ajustes, donde nadie busca qué significa
+            una campana. Vuelve plegada: cerca de la duda, sin estorbar. Un
+            `<details>` nativo pliega sin estado ni JavaScript propio. */}
+        <details className="group print-hidden mt-8 rounded-2xl border border-edge bg-surface px-4 py-3 sm:px-5">
+          <summary className="-mx-2 flex cursor-pointer list-none items-center gap-2 rounded-xl px-2 py-1 text-sm font-medium text-ink-soft transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="shrink-0 -rotate-90 text-ink-muted transition-transform group-open:rotate-0 motion-reduce:transition-none"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+            ¿Qué significa cada marca?
+          </summary>
+          <div className="pb-1">
+            <LegendItems palette={palette} />
+          </div>
+        </details>
+
         <footer className="print-hidden mt-8 flex items-center justify-center gap-1.5 text-xs text-ink-muted">
           Creado con
           <HeartIcon />

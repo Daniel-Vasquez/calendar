@@ -325,7 +325,7 @@ export default function ReminderField({ dateKey, note, value, onChange }: Props)
                         ? `Eliminar el aviso de las ${draft.time}`
                         : 'Eliminar este aviso'
                     }
-                    className="rounded-md border border-edge bg-raised p-1.5 text-ink-muted transition-colors hover:bg-highlight-soft hover:text-highlight focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none"
+                    className="rounded-md border border-edge bg-raised p-1.5 text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none"
                   >
                     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                       <path
@@ -340,7 +340,7 @@ export default function ReminderField({ dateKey, note, value, onChange }: Props)
                 </div>
 
                 {!isTime(draft.time) && (
-                  <p role="alert" className="mt-1.5 text-xs font-medium text-highlight">
+                  <p role="alert" className="mt-1.5 text-xs font-medium text-danger">
                     Falta la hora: sin ella este aviso no se guarda.
                   </p>
                 )}

@@ -1,4 +1,5 @@
 import { signOut } from '../auth-client';
+import { APP_NAME } from '../lib/calendar';
 import { BellIcon } from './ReminderChip';
 import SettingsModal from './SettingsModal';
 import ThemeToggle from './ThemeToggle';
@@ -89,8 +90,8 @@ export default function NavBar({ current, user, settings }: Props) {
               cuando se está en ella: es el único elemento que la representa. */}
           <a
             href="/"
-            aria-label="Planificador 2026 · Ir al calendario"
-            title="Planificador 2026"
+            aria-label={`${APP_NAME} · Ir al calendario`}
+            title={APP_NAME}
             aria-current={current === 'calendar' ? 'page' : undefined}
             className="flex shrink-0 items-center rounded-lg p-1.5 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:outline-none"
           >

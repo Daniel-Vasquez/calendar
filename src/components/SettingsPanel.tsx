@@ -164,7 +164,7 @@ export default function SettingsPanel({
                     setConfirmingReset(false);
                   }}
                   className={
-                    ACTION + ' border-highlight/40 bg-highlight-soft text-highlight hover:bg-highlight hover:text-white'
+                    ACTION + ' border-danger/40 bg-danger-soft text-danger hover:border-danger-solid hover:bg-danger-solid hover:text-white'
                   }
                 >
                   Restablecer
@@ -291,7 +291,7 @@ function TagSettings({
             return (
               <li key={tag.slug}>
                 {asking ? (
-                  <span className="flex items-center gap-1 rounded-full border border-highlight/40 bg-highlight-soft py-1 pr-1 pl-3 text-xs font-medium text-highlight">
+                  <span className="flex items-center gap-1 rounded-full border border-danger/40 bg-danger-soft py-1 pr-1 pl-3 text-xs font-medium text-danger">
                     {count > 0
                       ? `¿Quitar «${tag.label}» de ${count} ${count === 1 ? 'día' : 'días'}?`
                       : `¿Borrar «${tag.label}»?`}
@@ -301,7 +301,7 @@ function TagSettings({
                         onDelete(tag.slug);
                         setConfirming(null);
                       }}
-                      className="rounded-full bg-highlight px-2 py-0.5 font-semibold text-white transition-colors hover:brightness-90 focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:outline-none"
+                      className="rounded-full bg-danger-solid px-2 py-0.5 font-semibold text-white transition-colors hover:brightness-90 focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 focus-visible:outline-none"
                     >
                       Sí
                     </button>
@@ -326,7 +326,7 @@ function TagSettings({
                           ? `Borrar «${tag.label}» y quitarla de ${count} ${count === 1 ? 'día' : 'días'}`
                           : `Borrar «${tag.label}»`
                       }
-                      className="rounded-full p-1 text-ink-muted transition-colors hover:bg-highlight-soft hover:text-highlight focus-visible:ring-2 focus-visible:ring-highlight focus-visible:outline-none"
+                      className="rounded-full p-1 text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger focus-visible:ring-2 focus-visible:ring-danger focus-visible:outline-none"
                     >
                       <svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                         <path

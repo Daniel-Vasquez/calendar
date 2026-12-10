@@ -524,7 +524,7 @@ function ReminderCard({
             <button
               type="button"
               onClick={() => onDelete(key, reminder.id)}
-              className={ROW_ACTION + ' hover:bg-highlight-soft hover:text-highlight'}
+              className={ROW_ACTION + ' hover:bg-danger-soft hover:text-danger'}
             >
               Eliminar
             </button>

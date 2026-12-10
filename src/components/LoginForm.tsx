@@ -117,7 +117,7 @@ export default function LoginForm({ next }: Props) {
       {error && (
         <p
           role="alert"
-          className="rounded-xl border border-highlight/40 bg-highlight-soft px-4 py-2.5 text-sm font-medium text-highlight"
+          className="rounded-xl border border-danger/40 bg-danger-soft px-4 py-2.5 text-sm font-medium text-danger"
         >
           {error}
         </p>

@@ -15,6 +15,7 @@ import {
 } from '../lib/calendar';
 import { monthKey } from '../lib/collapse';
 import type { CalendarData } from '../lib/storage';
+import { labelFor, type ColorPalette } from '../lib/palette';
 
 type Props = {
   /** Año al que pertenece el mes. Lo decide el conmutador de la cabecera. */
@@ -22,6 +23,8 @@ type Props = {
   monthIndex: number;
   name: string;
   data: CalendarData;
+  /** Para decir en voz alta en qué color está marcado cada día. */
+  palette: ColorPalette;
   /** Clave `YYYY-MM-DD` de hoy; vacía hasta que el cliente hidrata. */
   today: string;
   /** `extend` llega de un clic con Shift: marca el rango desde el último día. */
@@ -51,6 +54,7 @@ export default function MonthCard({
   monthIndex,
   name,
   data,
+  palette,
   today,
   onSelectDay,
   expanded,
@@ -185,16 +189,22 @@ export default function MonthCard({
 
                   const timeState = dayTimeState(slot.key, today);
                   const dateLabel = `${formatWeekday(slot.key)} ${formatLongDate(slot.key)}`;
+                  const entry = data[slot.key];
+                  // El color se ve; sin decirlo, un lector no sabe si el día
+                  // está marcado ni de qué.
+                  const markedSuffix = entry?.marked
+                    ? `, marcado en ${labelFor(palette, entry.color)}`
+                    : '';
 
                   return (
                     <DayCell
                       key={slot.id}
                       day={slot.day}
                       isWeekend={slot.isWeekend}
-                      entry={data[slot.key]}
+                      entry={entry}
                       timeState={timeState}
                       dateKey={slot.key}
-                      label={dateLabel + STATE_SUFFIX[timeState]}
+                      label={dateLabel + STATE_SUFFIX[timeState] + markedSuffix}
                       dateLabel={dateLabel}
                       weekday={slot.weekday}
                       tabIndex={slot.key === focusedKey ? 0 : -1}
